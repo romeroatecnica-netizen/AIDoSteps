@@ -1,11 +1,22 @@
 import {useCallback, useEffect, useMemo, useState} from 'react';
 import {detectBrowserLang, getCanonicalUrl, isValidLang, syncDocumentSeo} from '../config/seo';
 import {ALL_WORKFLOW_MODULES, getModuleBySlug} from '../data/catalog';
+import {LEGAL_TRANSLATIONS, type LegalTabId} from '../i18n/legalTranslations';
 import {UI_TRANSLATIONS} from '../i18n/translations';
 import type {LangCode, SavedWorkspaceState, WorkflowModule} from '../types/workflow';
 
 const STORAGE_KEY = 'aidosteps_workspace_v1';
 const CURRENT_VERSION = 1;
+
+function parseLegalPage(value: string | null | undefined): LegalTabId | null {
+  if (!value) return null;
+  const clean = value.toLowerCase().replace(/^#/, '');
+  if (clean === 'about' || clean === 'privacy' || clean === 'cookies' || clean === 'legal' || clean === 'contact') {
+    return clean;
+  }
+  if (clean === 'legal-notice') return 'legal';
+  return null;
+}
 
 function createEmptyState(lang: LangCode): SavedWorkspaceState {
   return {
@@ -23,18 +34,21 @@ function createEmptyState(lang: LangCode): SavedWorkspaceState {
 function getInitialParams(): {
   urlLang: LangCode | null;
   urlTaskSlug: string | null;
+  urlPage: LegalTabId | null;
 } {
   if (typeof window === 'undefined') {
-    return {urlLang: null, urlTaskSlug: null};
+    return {urlLang: null, urlTaskSlug: null, urlPage: null};
   }
   const params = new URLSearchParams(window.location.search);
   const rawLang = params.get('lang');
   const urlLang = isValidLang(rawLang) ? rawLang : null;
+  const urlPage = parseLegalPage(params.get('page')) ?? parseLegalPage(window.location.hash);
   const rawTask = params.get('task') || window.location.hash.replace(/^#/, '');
   const matched = getModuleBySlug(rawTask);
   return {
     urlLang,
     urlTaskSlug: matched ? matched.slug : null,
+    urlPage,
   };
 }
 
@@ -79,24 +93,16 @@ function loadSavedState(): SavedWorkspaceState {
 export function useLocalWorkspace() {
   const [workspace, setWorkspace] = useState<SavedWorkspaceState>(loadSavedState);
 
-  const initialTask = useMemo(() => {
-    const {urlTaskSlug} = getInitialParams();
-    if (urlTaskSlug) {
-      return {
-        moduleId: getModuleBySlug(urlTaskSlug)?.id ?? ALL_WORKFLOW_MODULES[0].id,
-        hasExplicitTaskInUrl: true,
-      };
-    }
-    return {
-      moduleId: ALL_WORKFLOW_MODULES[0].id,
-      hasExplicitTaskInUrl: false,
-    };
-  }, []);
-
-  const [activeModuleId, setActiveModuleId] = useState<string>(initialTask.moduleId);
-  const [hasExplicitTaskInUrl, setHasExplicitTaskInUrl] = useState<boolean>(
-    initialTask.hasExplicitTaskInUrl
+  const initialParams = useMemo(() => getInitialParams(), []);
+  const [activeModuleId, setActiveModuleId] = useState<string>(
+    initialParams.urlTaskSlug
+      ? (getModuleBySlug(initialParams.urlTaskSlug)?.id ?? ALL_WORKFLOW_MODULES[0].id)
+      : ALL_WORKFLOW_MODULES[0].id
   );
+  const [hasExplicitTaskInUrl, setHasExplicitTaskInUrl] = useState<boolean>(
+    Boolean(initialParams.urlTaskSlug)
+  );
+  const [activePage, setActivePage] = useState<LegalTabId | null>(initialParams.urlPage);
 
   const activeModule: WorkflowModule = useMemo(
     () => ALL_WORKFLOW_MODULES.find((m) => m.id === activeModuleId) ?? ALL_WORKFLOW_MODULES[0],
@@ -104,6 +110,7 @@ export function useLocalWorkspace() {
   );
 
   const t = UI_TRANSLATIONS[workspace.lang];
+  const legal = LEGAL_TRANSLATIONS[workspace.lang];
 
   // Persist workspace to localStorage
   useEffect(() => {
@@ -114,6 +121,30 @@ export function useLocalWorkspace() {
     }
   }, [workspace]);
 
+  // Listen to browser back/forward and hash changes for ?page=... or #privacy etc.
+  useEffect(() => {
+    const syncFromUrl = () => {
+      const {urlLang, urlTaskSlug, urlPage} = getInitialParams();
+      if (urlLang) {
+        setWorkspace((prev) => (prev.lang === urlLang ? prev : {...prev, lang: urlLang}));
+      }
+      if (urlTaskSlug) {
+        const mod = getModuleBySlug(urlTaskSlug);
+        if (mod) {
+          setActiveModuleId(mod.id);
+          setHasExplicitTaskInUrl(true);
+        }
+      }
+      setActivePage(urlPage);
+    };
+    window.addEventListener('popstate', syncFromUrl);
+    window.addEventListener('hashchange', syncFromUrl);
+    return () => {
+      window.removeEventListener('popstate', syncFromUrl);
+      window.removeEventListener('hashchange', syncFromUrl);
+    };
+  }, []);
+
   // Sync document SEO metadata, canonical, hreflang, dir="rtl" and JSON-LD
   useEffect(() => {
     syncDocumentSeo({
@@ -123,12 +154,19 @@ export function useLocalWorkspace() {
       activeModule,
       faqs: t.editorial.faqs,
       hasExplicitTaskInUrl,
+      activePage,
+      activePageTitle: activePage ? legal.sections[activePage].title : undefined,
     });
-  }, [workspace.lang, t, activeModule, hasExplicitTaskInUrl]);
+  }, [workspace.lang, t, legal, activeModule, hasExplicitTaskInUrl, activePage]);
 
-  // Sync browser URL query cleanly (preserving non-breaking navigation)
   const syncBrowserUrl = useCallback(
-    (nextLang: LangCode, nextSlug: string, includeTask: boolean) => {
+    (
+      nextLang: LangCode,
+      nextSlug: string,
+      includeTask: boolean,
+      nextPage: LegalTabId | null,
+      pushHistory = false
+    ) => {
       if (typeof window === 'undefined') return;
       const params = new URLSearchParams(window.location.search);
       if (nextLang === 'en') {
@@ -136,14 +174,24 @@ export function useLocalWorkspace() {
       } else {
         params.set('lang', nextLang);
       }
-      if (includeTask) {
-        params.set('task', nextSlug);
-      } else {
+      if (nextPage) {
+        params.set('page', nextPage);
         params.delete('task');
+      } else {
+        params.delete('page');
+        if (includeTask) {
+          params.set('task', nextSlug);
+        } else {
+          params.delete('task');
+        }
       }
       const qs = params.toString();
       const nextUrl = `${window.location.pathname}${qs ? `?${qs}` : ''}`;
-      window.history.replaceState(null, '', nextUrl);
+      if (pushHistory) {
+        window.history.pushState(null, '', nextUrl);
+      } else {
+        window.history.replaceState(null, '', nextUrl);
+      }
     },
     []
   );
@@ -155,9 +203,9 @@ export function useLocalWorkspace() {
         lang: nextLang,
         updatedAt: new Date().toISOString(),
       }));
-      syncBrowserUrl(nextLang, activeModule.slug, hasExplicitTaskInUrl);
+      syncBrowserUrl(nextLang, activeModule.slug, hasExplicitTaskInUrl, activePage);
     },
-    [activeModule.slug, hasExplicitTaskInUrl, syncBrowserUrl]
+    [activeModule.slug, activePage, hasExplicitTaskInUrl, syncBrowserUrl]
   );
 
   const selectModule = useCallback(
@@ -166,10 +214,44 @@ export function useLocalWorkspace() {
       if (!found) return;
       setActiveModuleId(found.id);
       setHasExplicitTaskInUrl(true);
-      syncBrowserUrl(workspace.lang, found.slug, true);
+      setActivePage(null);
+      syncBrowserUrl(workspace.lang, found.slug, true, null);
     },
     [syncBrowserUrl, workspace.lang]
   );
+
+  const openPage = useCallback(
+    (tab: LegalTabId) => {
+      setActivePage(tab);
+      syncBrowserUrl(workspace.lang, activeModule.slug, hasExplicitTaskInUrl, tab, true);
+      if (typeof window !== 'undefined') {
+        window.scrollTo({top: 0, behavior: 'smooth'});
+      }
+    },
+    [activeModule.slug, hasExplicitTaskInUrl, syncBrowserUrl, workspace.lang]
+  );
+
+  const closePage = useCallback(() => {
+    setActivePage(null);
+    syncBrowserUrl(workspace.lang, activeModule.slug, hasExplicitTaskInUrl, null, true);
+  }, [activeModule.slug, hasExplicitTaskInUrl, syncBrowserUrl, workspace.lang]);
+
+  const buildPageHref = useCallback(
+    (tab: LegalTabId) => {
+      const params = new URLSearchParams();
+      if (workspace.lang !== 'en') params.set('lang', workspace.lang);
+      params.set('page', tab);
+      return `?${params.toString()}`;
+    },
+    [workspace.lang]
+  );
+
+  const homeHref = useMemo(() => {
+    const params = new URLSearchParams();
+    if (workspace.lang !== 'en') params.set('lang', workspace.lang);
+    const qs = params.toString();
+    return qs ? `?${qs}` : '/';
+  }, [workspace.lang]);
 
   const toggleStep = useCallback((moduleId: string, stepIdx: number) => {
     setWorkspace((prev) => {
@@ -282,41 +364,44 @@ export function useLocalWorkspace() {
     URL.revokeObjectURL(url);
   }, [workspace]);
 
-  const importJson = useCallback((rawText: string): boolean => {
-    try {
-      const parsed = JSON.parse(rawText) as Partial<SavedWorkspaceState>;
-      if (!parsed || typeof parsed !== 'object') return false;
-      if (!Array.isArray(parsed.completedModules) || !Array.isArray(parsed.favorites)) {
+  const importJson = useCallback(
+    (rawText: string): boolean => {
+      try {
+        const parsed = JSON.parse(rawText) as Partial<SavedWorkspaceState>;
+        if (!parsed || typeof parsed !== 'object') return false;
+        if (!Array.isArray(parsed.completedModules) || !Array.isArray(parsed.favorites)) {
+          return false;
+        }
+        const nextLang: LangCode = isValidLang(parsed.lang) ? parsed.lang : workspace.lang;
+        const validIds = new Set(ALL_WORKFLOW_MODULES.map((m) => m.id));
+        const cleanState: SavedWorkspaceState = {
+          version: CURRENT_VERSION,
+          lang: nextLang,
+          completedModules: parsed.completedModules.filter(
+            (id): id is string => typeof id === 'string' && validIds.has(id)
+          ),
+          completedSteps:
+            parsed.completedSteps && typeof parsed.completedSteps === 'object'
+              ? parsed.completedSteps
+              : {},
+          favorites: parsed.favorites.filter(
+            (id): id is string => typeof id === 'string' && validIds.has(id)
+          ),
+          customPrompts:
+            parsed.customPrompts && typeof parsed.customPrompts === 'object'
+              ? parsed.customPrompts
+              : {},
+          notes: parsed.notes && typeof parsed.notes === 'object' ? parsed.notes : {},
+          updatedAt: new Date().toISOString(),
+        };
+        setWorkspace(cleanState);
+        return true;
+      } catch {
         return false;
       }
-      const nextLang: LangCode = isValidLang(parsed.lang) ? parsed.lang : workspace.lang;
-      const validIds = new Set(ALL_WORKFLOW_MODULES.map((m) => m.id));
-      const cleanState: SavedWorkspaceState = {
-        version: CURRENT_VERSION,
-        lang: nextLang,
-        completedModules: parsed.completedModules.filter(
-          (id): id is string => typeof id === 'string' && validIds.has(id)
-        ),
-        completedSteps:
-          parsed.completedSteps && typeof parsed.completedSteps === 'object'
-            ? parsed.completedSteps
-            : {},
-        favorites: parsed.favorites.filter(
-          (id): id is string => typeof id === 'string' && validIds.has(id)
-        ),
-        customPrompts:
-          parsed.customPrompts && typeof parsed.customPrompts === 'object'
-            ? parsed.customPrompts
-            : {},
-        notes: parsed.notes && typeof parsed.notes === 'object' ? parsed.notes : {},
-        updatedAt: new Date().toISOString(),
-      };
-      setWorkspace(cleanState);
-      return true;
-    } catch {
-      return false;
-    }
-  }, [workspace.lang]);
+    },
+    [workspace.lang]
+  );
 
   const resetAllData = useCallback(() => {
     const fresh = createEmptyState(workspace.lang);
@@ -331,11 +416,17 @@ export function useLocalWorkspace() {
   return {
     workspace,
     t,
+    legal,
     activeModule,
+    activePage,
     promptStorageKey,
     shareUrl,
+    homeHref,
+    buildPageHref,
     setLang,
     selectModule,
+    openPage,
+    closePage,
     toggleStep,
     toggleModuleComplete,
     toggleFavorite,

@@ -6,16 +6,25 @@ import type {LangCode} from '../types/workflow';
 interface TopBarProps {
   lang: LangCode;
   t: UITranslations;
+  hasActivePage?: boolean;
+  onNavigateHome?: (sectionId?: string) => void;
   onChangeLang: (lang: LangCode) => void;
 }
 
-export function TopBar({lang, t, onChangeLang}: TopBarProps) {
+export function TopBar({lang, t, hasActivePage, onNavigateHome, onChangeLang}: TopBarProps) {
+  const handleNavClick = (e: React.MouseEvent<HTMLAnchorElement>, sectionId?: string) => {
+    if (!hasActivePage || !onNavigateHome) return;
+    e.preventDefault();
+    onNavigateHome(sectionId);
+  };
+
   return (
     <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur-sm print:hidden">
       <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-8 px-4 py-3 sm:px-6 lg:px-8">
         {/* Zone 1: Brand wordmark */}
         <a
           href="#top"
+          onClick={(e) => handleNavClick(e)}
           className="inline-flex shrink-0 items-center gap-2.5 whitespace-nowrap text-lg font-bold tracking-tight text-slate-900"
         >
           <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-700 text-white">
@@ -28,30 +37,35 @@ export function TopBar({lang, t, onChangeLang}: TopBarProps) {
         <nav aria-label="Primary navigation" className="hidden items-center gap-6 md:flex">
           <a
             href="#catalog"
+            onClick={(e) => handleNavClick(e, 'catalog')}
             className="whitespace-nowrap shrink-0 text-sm font-medium text-slate-600 transition-colors hover:text-indigo-700"
           >
             {t.nav.catalog}
           </a>
           <a
             href="#diagram"
+            onClick={(e) => handleNavClick(e, 'diagram')}
             className="whitespace-nowrap shrink-0 text-sm font-medium text-slate-600 transition-colors hover:text-indigo-700"
           >
             {t.nav.diagram}
           </a>
           <a
             href="#prompt-builder"
+            onClick={(e) => handleNavClick(e, 'prompt-builder')}
             className="whitespace-nowrap shrink-0 text-sm font-medium text-slate-600 transition-colors hover:text-indigo-700"
           >
             {t.nav.prompt}
           </a>
           <a
             href="#guide"
+            onClick={(e) => handleNavClick(e, 'guide')}
             className="whitespace-nowrap shrink-0 text-sm font-medium text-slate-600 transition-colors hover:text-indigo-700"
           >
             {t.nav.guide}
           </a>
           <a
             href="#saved-tools"
+            onClick={(e) => handleNavClick(e, 'saved-tools')}
             className="whitespace-nowrap shrink-0 text-sm font-medium text-slate-600 transition-colors hover:text-indigo-700"
           >
             {t.nav.saved}

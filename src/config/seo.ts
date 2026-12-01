@@ -43,26 +43,31 @@ export function detectBrowserLang(): LangCode {
   return 'en';
 }
 
-export function getCanonicalUrl(lang: LangCode, taskSlug?: string): string {
+export function getCanonicalUrl(lang: LangCode, taskSlug?: string, pageSlug?: string | null): string {
   const params = new URLSearchParams();
   if (lang !== 'en') {
     params.set('lang', lang);
   }
-  if (taskSlug) {
+  if (pageSlug) {
+    params.set('page', pageSlug);
+  } else if (taskSlug) {
     params.set('task', taskSlug);
   }
   const qs = params.toString();
   return qs ? `${CANONICAL_ORIGIN}/?${qs}` : `${CANONICAL_ORIGIN}/`;
 }
 
-export function getHreflangEntries(taskSlug?: string): Array<{hreflang: string; href: string}> {
+export function getHreflangEntries(
+  taskSlug?: string,
+  pageSlug?: string | null
+): Array<{hreflang: string; href: string}> {
   const entries = SUPPORTED_LANGUAGES.map((item) => ({
     hreflang: item.hreflang,
-    href: getCanonicalUrl(item.code, taskSlug),
+    href: getCanonicalUrl(item.code, taskSlug, pageSlug),
   }));
   entries.push({
     hreflang: 'x-default',
-    href: getCanonicalUrl('en', taskSlug),
+    href: getCanonicalUrl('en', taskSlug, pageSlug),
   });
   return entries;
 }
@@ -74,6 +79,8 @@ export interface SeoUpdatePayload {
   activeModule: WorkflowModule;
   faqs: Array<{q: string; a: string}>;
   hasExplicitTaskInUrl: boolean;
+  activePage?: string | null;
+  activePageTitle?: string;
 }
 
 export function syncDocumentSeo({
@@ -83,6 +90,8 @@ export function syncDocumentSeo({
   activeModule,
   faqs,
   hasExplicitTaskInUrl,
+  activePage,
+  activePageTitle,
 }: SeoUpdatePayload): void {
   if (typeof document === 'undefined') return;
 
@@ -91,15 +100,19 @@ export function syncDocumentSeo({
   document.documentElement.dir = langMeta.dir;
 
   const modContent = activeModule.translations[lang];
-  const taskSlug = hasExplicitTaskInUrl ? activeModule.slug : undefined;
-  const canonicalUrl = getCanonicalUrl(lang, taskSlug);
+  const taskSlug = hasExplicitTaskInUrl && !activePage ? activeModule.slug : undefined;
+  const canonicalUrl = getCanonicalUrl(lang, taskSlug, activePage);
 
-  const pageTitle = hasExplicitTaskInUrl
-    ? `${modContent.title} — AIDoSteps`
-    : siteTitle;
-  const pageDescription = hasExplicitTaskInUrl
-    ? `${modContent.summary} ${modContent.risk}`
-    : siteDescription;
+  const pageTitle = activePage && activePageTitle
+    ? `${activePageTitle} — AIDoSteps`
+    : hasExplicitTaskInUrl
+      ? `${modContent.title} — AIDoSteps`
+      : siteTitle;
+  const pageDescription = activePage
+    ? siteDescription
+    : hasExplicitTaskInUrl
+      ? `${modContent.summary} ${modContent.risk}`
+      : siteDescription;
 
   document.title = pageTitle;
 
@@ -129,7 +142,7 @@ export function syncDocumentSeo({
   canonicalLink.href = canonicalUrl;
 
   document.head.querySelectorAll('link[rel="alternate"][hreflang]').forEach((node) => node.remove());
-  for (const entry of getHreflangEntries(taskSlug)) {
+  for (const entry of getHreflangEntries(taskSlug, activePage)) {
     const link = document.createElement('link');
     link.rel = 'alternate';
     link.hreflang = entry.hreflang;
