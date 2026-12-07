@@ -84,8 +84,11 @@ export default function App() {
       <TopBar
         lang={workspace.lang}
         t={t}
+        aboutLabel={legal.labels.about}
+        aboutHref={buildPageHref('about')}
         hasActivePage={Boolean(activePage)}
         onNavigateHome={handleNavigateHome}
+        onOpenAbout={openPage}
         onChangeLang={setLang}
       />
 

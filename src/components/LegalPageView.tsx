@@ -195,7 +195,13 @@ export function LegalPageView({
               </button>
             </div>
 
-            <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-5">
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                window.location.href = mailtoHref;
+              }}
+              className="rounded-xl border border-slate-200 bg-slate-50/70 p-5"
+            >
               <h2 className="text-base font-bold text-slate-900">{legal.contactForm.heading}</h2>
               <p className="mt-1 text-xs leading-relaxed text-slate-600 sm:text-sm">
                 {legal.contactForm.subheading}
@@ -241,6 +247,7 @@ export function LegalPageView({
                   <textarea
                     id="contact-message"
                     rows={4}
+                    required
                     value={messageText}
                     onChange={(e) => setMessageText(e.target.value)}
                     placeholder={legal.contactForm.messagePlaceholder}
@@ -250,13 +257,13 @@ export function LegalPageView({
               </div>
 
               <div className="mt-4 flex flex-wrap items-center gap-2.5">
-                <a
-                  href={mailtoHref}
+                <button
+                  type="submit"
                   className="inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-lg bg-indigo-700 px-4 text-xs font-semibold text-white transition-colors hover:bg-indigo-800"
                 >
                   <Send className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>{legal.contactForm.openMailBtn}</span>
-                </a>
+                </button>
                 <button
                   type="button"
                   onClick={() =>
@@ -280,7 +287,7 @@ export function LegalPageView({
                 </button>
               </div>
               <p className="mt-2.5 text-xs text-slate-500">{legal.contactForm.helperNote}</p>
-            </div>
+            </form>
           </div>
         )}
       </article>

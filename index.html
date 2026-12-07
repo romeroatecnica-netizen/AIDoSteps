@@ -51,7 +51,67 @@
     />
   </head>
   <body class="bg-[#F8FAFC] text-slate-900 antialiased selection:bg-indigo-100 selection:text-indigo-900">
-    <div id="root"></div>
+    <div id="root">
+      <header class="border-b border-slate-200 bg-white px-4 py-3 sm:px-6 lg:px-8">
+        <div class="mx-auto flex max-w-[1440px] items-center justify-between gap-6">
+          <a href="/" class="text-lg font-bold tracking-tight text-slate-900">AIDoSteps</a>
+          <nav aria-label="Primary navigation" class="flex flex-wrap items-center gap-4 text-sm font-medium text-slate-600">
+            <a href="#catalog">40 Workflows</a>
+            <a href="#guide">Guide &amp; FAQ</a>
+            <a href="/?page=about">About Us</a>
+            <a href="/?page=contact">Contact</a>
+          </nav>
+        </div>
+      </header>
+      <main class="mx-auto max-w-[1440px] space-y-6 px-4 py-8 sm:px-6 lg:px-8">
+        <section class="rounded-xl border border-slate-200 bg-white p-6">
+          <h1 class="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
+            How to Do Everyday Tasks with AI, Step by Step
+          </h1>
+          <p class="mt-2 max-w-4xl text-sm leading-relaxed text-slate-600 sm:text-base">
+            AIDoSteps provides 40 practical everyday AI workflows—including writing clear emails, summarizing long PDFs, planning weekly meals, comparing options, preparing interviews, and fixing spreadsheet formulas—complete with interactive SVG flow diagrams, local fillable prompt builders, and human verification checklists in 10 languages.
+          </p>
+          <p class="mt-2 text-xs text-slate-600">
+            100% client-side AI workflow guides and local prompt builders. No AI API calls are made by this site; always verify facts, figures, dates, and sensitive outputs before using them.
+          </p>
+        </section>
+        <section id="guide" class="space-y-4 rounded-xl border border-slate-200 bg-white p-6">
+          <h2 class="text-xl font-bold text-slate-900">How to Get Reliable Results from AI on Everyday Tasks</h2>
+          <p class="text-sm leading-relaxed text-slate-600">
+            Most disappointing AI answers happen because the request lacks context, format rules, or a verification step. Give your assistant four concrete pieces of information: audience, raw facts, exact output structure, and negative boundaries.
+          </p>
+          <h3 class="text-base font-bold text-slate-900">1. Structure Every Request with Context, Format, and Boundaries</h3>
+          <p class="text-sm text-slate-600">
+            Specify exact length limits upfront, supply your real notes instead of asking the tool to guess, and include explicit negative rules such as not inventing dates, URLs, or numbers.
+          </p>
+          <h3 class="text-base font-bold text-slate-900">2. Always Run a Human Verification Pass Before Sending or Publishing</h3>
+          <p class="text-sm text-slate-600">
+            Verify all proper names, dates, currency amounts, and spreadsheet references, read messages aloud for natural tone, and test formulas or scripts on a backup copy first.
+          </p>
+          <h3 class="text-base font-bold text-slate-900">3. Protect Privacy and Sensitive Information</h3>
+          <p class="text-sm text-slate-600">
+            Replace private names, bank details, and confidential IDs with neutral placeholders before pasting text into external AI tools. Your notes and drafts on AIDoSteps stay strictly in local browser storage.
+          </p>
+          <h3 class="text-base font-bold text-slate-900">Worked Example &amp; About AIDoSteps (Bastelar)</h3>
+          <p class="text-sm text-slate-600">
+            To reschedule a client meeting, combine raw facts (Thursday 10:00 moved to Friday 11:30, max 95 words) inside the local Prompt Builder, then run the Human Verification check on time zones and tone. AIDoSteps is part of bastelar.com, an independent suite of browser-native utilities created in Madrid, Spain (EU).
+          </p>
+        </section>
+      </main>
+      <footer class="border-t border-slate-200 bg-white px-4 py-6 text-xs text-slate-600 sm:px-6 lg:px-8">
+        <div class="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-4">
+          <p>AIDoSteps · bastelar.com — https://aidosteps.bastelar.com</p>
+          <nav aria-label="About, Legal &amp; Contact" class="flex flex-wrap items-center gap-4">
+            <a href="/?page=about">About Us</a>
+            <a href="/?page=privacy">Privacy Policy</a>
+            <a href="/?page=cookies">Cookies Policy</a>
+            <a href="/?page=legal">Legal Notice</a>
+            <a href="/?page=contact">Contact</a>
+            <a href="mailto:contacto@bastelar.com">contacto@bastelar.com</a>
+          </nav>
+        </div>
+      </footer>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

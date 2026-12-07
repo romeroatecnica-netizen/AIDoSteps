@@ -633,6 +633,7 @@ export const LEGAL_TRANSLATIONS: Record<LangCode, LegalTranslations> = {
         paragraphs: [
           'bastelar.com é um projeto independente em Madri (Espanha, União Europeia) dedicado a utilidades web rápidas e guias práticos sem necessidade de conta.',
           'O AIDoSteps (https://aidosteps.bastelar.com) organiza 40 tarefas cotidianas com diagramas SVG interativos, checklists e construtores locais de prompts em 10 idiomas.',
+          'Seleção e verificação editorial: cada guia evita promessas exageradas, traz exemplos concretos e termina com uma etapa explícita de Verificação Humana para conferir datas, cifras e fórmulas.',
         ],
         bullets: ['100% no navegador sem coleta de prompts.', 'Contato: contacto@bastelar.com.'],
       },
@@ -735,6 +736,7 @@ export const LEGAL_TRANSLATIONS: Record<LangCode, LegalTranslations> = {
         paragraphs: [
           'bastelar.com مشروع مستقل في مدريد (إسبانيا، الاتحاد الأوروبي) يطوّر أدوات متصفح سريعة وأدلة عملية دون اشتراك.',
           'يقدم AIDoSteps (https://aidosteps.bastelar.com) 40 مسار عمل تفاعلياً بمخططات SVG ومنشئ أوامر محلي بـ 10 لغات.',
+          'الاختيار والمراجعة التحريرية: كل مسار مُصاغ بأسلوب عملي ومترجم بدقة ومزود ببوابة تحقق بشري لتدقيق الحقائق والأرقام قبل الاعتماد.',
         ],
         bullets: ['يعمل 100% محلياً دون خوادم تتبع.', 'البريد المباشر: contacto@bastelar.com.'],
       },
@@ -835,6 +837,7 @@ export const LEGAL_TRANSLATIONS: Record<LangCode, LegalTranslations> = {
         paragraphs: [
           'bastelar.com मैड्रिड, स्पेन (EU) से संचालित एक स्वतंत्र परियोजना है जो बिना अकाउंट के तेज़ क्लाइंट-साइड वेब टूल बनाती है।',
           'AIDoSteps (https://aidosteps.bastelar.com) 10 भाषाओं में 40 व्यावहारिक वर्कफ़्लो और SVG आरेख प्रदान करता है।',
+          'संपादकीय चयन और सत्यापन: प्रत्येक वर्कफ़्लो की स्पष्टता के लिए मैन्युअल समीक्षा की जाती है और उपयोग से पहले मानव सत्यापन चरण शामिल होता है।',
         ],
         bullets: ['100% ब्राउज़र-आधारित गोपनीयता।', 'संपर्क: contacto@bastelar.com।'],
       },
@@ -935,6 +938,7 @@ export const LEGAL_TRANSLATIONS: Record<LangCode, LegalTranslations> = {
         paragraphs: [
           'bastelar.com — независимый проект в Мадриде (Испания, ЕС), создающий быстрые браузерные инструменты и практические руководства без регистрации.',
           'AIDoSteps (https://aidosteps.bastelar.com) включает 40 сценариев с SVG-схемами и конструктором промптов на 10 языках.',
+          'Отбор и проверка материалов: каждый сценарий проверяется вручную на ясность формулировок и дополняется обязательным этапом человеческой проверки фактов, дат и расчётов.',
         ],
         bullets: ['100% в браузере без серверного сбора промптов.', 'Контакт: contacto@bastelar.com.'],
       },
@@ -1035,6 +1039,7 @@ export const LEGAL_TRANSLATIONS: Record<LangCode, LegalTranslations> = {
         paragraphs: [
           'bastelar.com 位于西班牙马德里（欧盟），致力于开发快速、尊重隐私、无需注册的纯前端日常工具与实践指南。',
           'AIDoSteps（https://aidosteps.bastelar.com）提供 40 个带交互 SVG 流程图、核查清单与本地提示词构造器的多语言工作流。',
+          '编辑筛选与核查标准：每项流程均经过人工审校以确保步骤清晰实用，并强制附带人工核查关口提醒核对事实、日期与公式。',
         ],
         bullets: ['100% 浏览器运行，无服务器端提示词收集。', '联系邮箱：contacto@bastelar.com。'],
       },
@@ -1135,6 +1140,7 @@ export const LEGAL_TRANSLATIONS: Record<LangCode, LegalTranslations> = {
         paragraphs: [
           'bastelar.comはスペイン・マドリード（EU）を拠点に、登録不要で高速に動作するクライアントサイドWebツールと実用ガイドを提供する独立プロジェクトです。',
           'AIDoSteps（https://aidosteps.bastelar.com）では40の日常タスクをSVGフロー図・チェックリスト・ローカルプロンプト作成ツールとして10言語で公開しています。',
+          '編集方針と品質確認：すべての手順は分かりやすさと実用性を基準に手動で確認され、数値・日付・数式を見直すための人間確認ゲートを組み込んでいます。',
         ],
         bullets: ['100%ブラウザ完結でサーバー側へのプロンプト送信なし。', '連絡先: contacto@bastelar.com。'],
       },

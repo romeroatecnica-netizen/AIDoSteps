@@ -1,5 +1,4 @@
 import {ArrowRight, ChevronDown} from 'lucide-react';
-import {useState} from 'react';
 import type {LegalTabId, WorkedExampleContent} from '../i18n/legalTranslations';
 import type {UITranslations} from '../i18n/translations';
 
@@ -18,8 +17,6 @@ export function EditorialSeoSection({
   onOpenAbout,
   aboutHref,
 }: EditorialSeoSectionProps) {
-  const [openFaqIdx, setOpenFaqIdx] = useState<number | null>(0);
-
   return (
     <section
       id="guide"
@@ -95,36 +92,24 @@ export function EditorialSeoSection({
         </a>
       </article>
 
-      {/* Interactive Collapsible FAQ Accordion */}
+      {/* Interactive Collapsible FAQ Accordion (all Q&As stay in initial DOM via <details>) */}
       <div className="border-t border-slate-200 pt-6">
         <h3 className="text-lg font-bold text-slate-900">{t.editorial.faqHeading}</h3>
         <div className="mt-3 divide-y divide-slate-200 rounded-lg border border-slate-200">
-          {t.editorial.faqs.map((faq, idx) => {
-            const isOpen = openFaqIdx === idx;
-            return (
-              <div key={idx} className="bg-white">
-                <button
-                  type="button"
-                  aria-expanded={isOpen}
-                  onClick={() => setOpenFaqIdx(isOpen ? null : idx)}
-                  className="flex w-full items-center justify-between gap-4 px-4 py-3.5 text-start text-sm font-semibold text-slate-900 transition-colors hover:bg-slate-50"
-                >
-                  <span>{faq.q}</span>
-                  <ChevronDown
-                    className={`h-4 w-4 shrink-0 text-slate-500 transition-transform ${
-                      isOpen ? 'rotate-180 text-indigo-700' : ''
-                    }`}
-                    aria-hidden="true"
-                  />
-                </button>
-                {isOpen && (
-                  <div className="border-t border-slate-100 bg-slate-50/60 px-4 py-3 text-sm leading-relaxed text-slate-600">
-                    {faq.a}
-                  </div>
-                )}
+          {t.editorial.faqs.map((faq, idx) => (
+            <details key={idx} open={idx === 0} className="group bg-white">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-4 py-3.5 text-start text-sm font-semibold text-slate-900 transition-colors hover:bg-slate-50 [&::-webkit-details-marker]:hidden">
+                <span>{faq.q}</span>
+                <ChevronDown
+                  className="h-4 w-4 shrink-0 text-slate-500 transition-transform group-open:rotate-180 group-open:text-indigo-700"
+                  aria-hidden="true"
+                />
+              </summary>
+              <div className="border-t border-slate-100 bg-slate-50/60 px-4 py-3 text-sm leading-relaxed text-slate-600">
+                {faq.a}
               </div>
-            );
-          })}
+            </details>
+          ))}
         </div>
       </div>
     </section>

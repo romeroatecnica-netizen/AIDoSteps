@@ -1,21 +1,39 @@
 import {Globe, Layers} from 'lucide-react';
 import {SUPPORTED_LANGUAGES} from '../config/seo';
+import type {LegalTabId} from '../i18n/legalTranslations';
 import type {UITranslations} from '../i18n/translations';
 import type {LangCode} from '../types/workflow';
 
 interface TopBarProps {
   lang: LangCode;
   t: UITranslations;
+  aboutLabel: string;
+  aboutHref: string;
   hasActivePage?: boolean;
   onNavigateHome?: (sectionId?: string) => void;
+  onOpenAbout: (tab: LegalTabId) => void;
   onChangeLang: (lang: LangCode) => void;
 }
 
-export function TopBar({lang, t, hasActivePage, onNavigateHome, onChangeLang}: TopBarProps) {
+export function TopBar({
+  lang,
+  t,
+  aboutLabel,
+  aboutHref,
+  hasActivePage,
+  onNavigateHome,
+  onOpenAbout,
+  onChangeLang,
+}: TopBarProps) {
   const handleNavClick = (e: React.MouseEvent<HTMLAnchorElement>, sectionId?: string) => {
     if (!hasActivePage || !onNavigateHome) return;
     e.preventDefault();
     onNavigateHome(sectionId);
+  };
+
+  const handleAboutClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    e.preventDefault();
+    onOpenAbout('about');
   };
 
   return (
@@ -64,11 +82,11 @@ export function TopBar({lang, t, hasActivePage, onNavigateHome, onChangeLang}: T
             {t.nav.guide}
           </a>
           <a
-            href="#saved-tools"
-            onClick={(e) => handleNavClick(e, 'saved-tools')}
+            href={aboutHref}
+            onClick={handleAboutClick}
             className="whitespace-nowrap shrink-0 text-sm font-medium text-slate-600 transition-colors hover:text-indigo-700"
           >
-            {t.nav.saved}
+            {aboutLabel}
           </a>
         </nav>
 
@@ -98,6 +116,25 @@ export function TopBar({lang, t, hasActivePage, onNavigateHome, onChangeLang}: T
           </div>
         </div>
       </div>
+
+      {/* Compact mobile navigation strip so links remain accessible on small viewports */}
+      <nav
+        aria-label="Mobile navigation"
+        className="flex items-center gap-4 overflow-x-auto border-t border-slate-100 px-4 py-2 text-xs font-medium text-slate-600 md:hidden"
+      >
+        <a href="#catalog" onClick={(e) => handleNavClick(e, 'catalog')} className="whitespace-nowrap shrink-0 hover:text-indigo-700">
+          {t.nav.catalog}
+        </a>
+        <a href="#prompt-builder" onClick={(e) => handleNavClick(e, 'prompt-builder')} className="whitespace-nowrap shrink-0 hover:text-indigo-700">
+          {t.nav.prompt}
+        </a>
+        <a href="#guide" onClick={(e) => handleNavClick(e, 'guide')} className="whitespace-nowrap shrink-0 hover:text-indigo-700">
+          {t.nav.guide}
+        </a>
+        <a href={aboutHref} onClick={handleAboutClick} className="whitespace-nowrap shrink-0 hover:text-indigo-700">
+          {aboutLabel}
+        </a>
+      </nav>
     </header>
   );
 }
